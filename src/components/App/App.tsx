@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
+// Використовуємо require, щоб обійти баг Vite з цією бібліотекою
+// @ts-ignore
+const ReactPaginate = require('react-paginate').default;
 
 import SearchBar from '../SearchBar/SearchBar';
 import MovieGrid from '../MovieGrid/MovieGrid';
@@ -26,16 +29,11 @@ export default function App() {
 
   const handleSearch = (newQuery: string) => {
     setQuery(newQuery);
-    setPage(1); // Скидаємо на першу сторінку при новому пошуку
+    setPage(1);
   };
 
-  // Функція для переходу на попередню/наступну сторінку
-  const handlePrevPage = () => {
-    if (page > 1) setPage((prev) => prev - 1);
-  };
-
-  const handleNextPage = () => {
-    if (page < totalPages) setPage((prev) => prev + 1);
+  const handlePageChange = ({ selected }: { selected: number }) => {
+    setPage(selected + 1);
   };
 
   const movies = data?.results || [];
@@ -59,29 +57,20 @@ export default function App() {
               <MovieGrid movies={movies} onSelect={setSelectedMovie} />
             )}
 
-            {/* НАША ВЛАСНА ПАГІНАЦІЯ */}
+            {/* Тепер пагінація рендериться лише якщо сторінок > 1 */}
             {totalPages > 1 && (
-              <div className={css.pagination}>
-                <button 
-                  onClick={handlePrevPage} 
-                  disabled={page === 1}
-                  className={css.pageBtn}
-                >
-                  ←
-                </button>
-                
-                <span className={css.pageInfo}>
-                  Page {page} of {totalPages}
-                </span>
-                
-                <button 
-                  onClick={handleNextPage} 
-                  disabled={page === totalPages}
-                  className={css.pageBtn}
-                >
-                  →
-                </button>
-              </div>
+              // @ts-ignore
+              <ReactPaginate
+                pageCount={totalPages}
+                pageRangeDisplayed={5}
+                marginPagesDisplayed={1}
+                onPageChange={handlePageChange}
+                forcePage={page - 1}
+                containerClassName={css.pagination}
+                activeClassName={css.active}
+                nextLabel="→"
+                previousLabel="←"
+              />
             )}
           </>
         )}
