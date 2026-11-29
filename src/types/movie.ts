@@ -2,6 +2,7 @@ export interface Movie {
   id: number;
   title: string;
   poster_path: string | null;
+  backdrop_path: string | null; // <--- ДОДАЙ ЦЕЙ РЯДОК
   vote_average: number;
   release_date: string;
   overview: string;
